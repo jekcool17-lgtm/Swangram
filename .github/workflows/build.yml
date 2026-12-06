@@ -1,0 +1,29 @@
+name: Build
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Dummy firebase file
+        run: |
+          cat > TMessagesProj_App/google-services.json <<'EOF'
+          {"project_info":{"project_number":"1","project_id":"dummy","storage_bucket":"dummy.appspot.com"},"client":[
+          {"client_info":{"mobilesdk_app_id":"1:1:android:1","android_client_info":{"package_name":"org.telegram.messenger"}},"api_key":[{"current_key":"dummy"}]},
+          {"client_info":{"mobilesdk_app_id":"1:1:android:2","android_client_info":{"package_name":"org.telegram.messenger.beta"}},"api_key":[{"current_key":"dummy"}]},
+          {"client_info":{"mobilesdk_app_id":"1:1:android:3","android_client_info":{"package_name":"org.telegram.messenger.web"}},"api_key":[{"current_key":"dummy"}]}
+          ],"configuration_version":"1"}
+          EOF
+      - name: Build
+        run: |
+          chmod +x gradlew
+          ./gradlew :TMessagesProj_App:assembleAfatDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: swangram-apk
+          path: TMessagesProj_App/build/outputs/apk/**/*.apk
